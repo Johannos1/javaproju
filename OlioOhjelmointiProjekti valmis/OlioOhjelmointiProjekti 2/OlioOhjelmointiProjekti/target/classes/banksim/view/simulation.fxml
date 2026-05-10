@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="banksim.SimulationController"
+            prefWidth="780" prefHeight="560"
+            style="-fx-background-color: #1e1e2e;">
+
+    <!-- ===== TOP: title bar ===== -->
+    <top>
+        <HBox alignment="CENTER" style="-fx-background-color: #2a2a3e; -fx-padding: 10;">
+            <Label text="Bank Branch Queue Simulator"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #cdd6f4;"/>
+        </HBox>
+    </top>
+
+    <!-- ===== LEFT: controls ===== -->
+    <left>
+        <VBox spacing="12" style="-fx-padding: 18; -fx-background-color: #2a2a3e;">
+            <Label text="Configuration" style="-fx-font-weight: bold; -fx-text-fill: #89b4fa; -fx-font-size: 14px;"/>
+
+            <Label text="Arrival Rate: How often customers arrive" style="-fx-text-fill: #cdd6f4; -fx-font-size: 12px;"/>
+            <Label text="(Average minutes between arrivals)" style="-fx-text-fill: #a6a6a6; -fx-font-size: 10px;"/>
+            <Slider fx:id="arrivalSlider" min="0.5" max="10.0" value="2.0" showTickLabels="true"
+                    showTickMarks="true" majorTickUnit="2.5" blockIncrement="0.5"/>
+            <Label fx:id="arrivalLabel" text="2.0 min" style="-fx-text-fill: #a6e3a1;"/>
+
+            <Label text="Service Speed: How fast customers are served" style="-fx-text-fill: #cdd6f4; -fx-font-size: 12px;"/>
+            <Label text="(Average minutes per customer)" style="-fx-text-fill: #a6a6a6; -fx-font-size: 10px;"/>
+            <Slider fx:id="serviceSlider" min="0.5" max="15.0" value="5.0" showTickLabels="true"
+                    showTickMarks="true" majorTickUnit="5.0" blockIncrement="0.5"/>
+            <Label fx:id="serviceLabel" text="5.0 min" style="-fx-text-fill: #a6e3a1;"/>
+
+            <Label text="Total Simulation Time: How long to run" style="-fx-text-fill: #cdd6f4; -fx-font-size: 12px;"/>
+            <Label text="(Total minutes the simulation runs)" style="-fx-text-fill: #a6a6a6; -fx-font-size: 10px;"/>
+            <Slider fx:id="durationSlider" min="30" max="600" value="120" showTickLabels="true"
+                    showTickMarks="true" majorTickUnit="150" blockIncrement="30"/>
+            <Label fx:id="durationLabel" text="120 min" style="-fx-text-fill: #a6e3a1;"/>
+
+            <Label text="Animation Speed: How fast to show events" style="-fx-text-fill: #cdd6f4; -fx-font-size: 12px;"/>
+            <Label text="(Pause between each simulation step)" style="-fx-text-fill: #a6a6a6; -fx-font-size: 10px;"/>
+            <Slider fx:id="speedSlider" min="0" max="200" value="50" showTickLabels="true"
+                    showTickMarks="true" majorTickUnit="50" blockIncrement="10"/>
+            <Label fx:id="speedLabel" text="50 ms/event" style="-fx-text-fill: #a6e3a1;"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button fx:id="startButton" text="▶  Start" onAction="#onStartClicked"
+                    maxWidth="Infinity"
+                    style="-fx-background-color: #a6e3a1; -fx-text-fill: #1e1e2e; -fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <Button fx:id="stopButton" text="■  Stop" onAction="#onStopClicked"
+                    maxWidth="Infinity" disable="true"
+                    style="-fx-background-color: #f38ba8; -fx-text-fill: #1e1e2e; -fx-font-weight: bold; -fx-font-size: 14px;"/>
+        </VBox>
+    </left>
+
+    <!-- ===== CENTER: teller visualization ===== -->
+    <center>
+        <VBox spacing="16" alignment="TOP_CENTER" style="-fx-padding: 18;">
+            <Label text="Tellers  (🟢 Idle  🔴 Busy)" style="-fx-text-fill: #cdd6f4; -fx-font-size: 13px;"/>
+
+            <!-- Customer Queue Visualization -->
+            <HBox spacing="10" alignment="CENTER">
+                <Label text="Queue:" style="-fx-text-fill: #cdd6f4; -fx-font-size: 14px;"/>
+                <HBox fx:id="queueContainer" spacing="5" alignment="CENTER_LEFT"
+                      style="-fx-background-color: #313244; -fx-background-radius: 5; -fx-padding: 8; -fx-min-width: 300;">
+                    <!-- Customers will be added here dynamically -->
+                </HBox>
+            </HBox>
+
+            <!-- Four teller boxes -->
+            <HBox spacing="20" alignment="CENTER">
+                <VBox fx:id="tellerBox0" alignment="CENTER" spacing="4"
+                      style="-fx-background-color: #a6e3a1; -fx-background-radius: 10; -fx-padding: 12;"
+                      prefWidth="100" prefHeight="80">
+                    <Label text="Teller 1" style="-fx-font-weight: bold; -fx-text-fill: #1e1e2e;"/>
+                    <Label fx:id="tellerStatus0" text="Idle" style="-fx-text-fill: #1e1e2e;"/>
+                    <Label fx:id="tellerCount0" text="0 served" style="-fx-font-size: 11px; -fx-text-fill: #1e1e2e;"/>
+                </VBox>
+                <VBox fx:id="tellerBox1" alignment="CENTER" spacing="4"
+                      style="-fx-background-color: #a6e3a1; -fx-background-radius: 10; -fx-padding: 12;"
+                      prefWidth="100" prefHeight="80">
+                    <Label text="Teller 2" style="-fx-font-weight: bold; -fx-text-fill: #1e1e2e;"/>
+                    <Label fx:id="tellerStatus1" text="Idle" style="-fx-text-fill: #1e1e2e;"/>
+                    <Label fx:id="tellerCount1" text="0 served" style="-fx-font-size: 11px; -fx-text-fill: #1e1e2e;"/>
+                </VBox>
+                <VBox fx:id="tellerBox2" alignment="CENTER" spacing="4"
+                      style="-fx-background-color: #a6e3a1; -fx-background-radius: 10; -fx-padding: 12;"
+                      prefWidth="100" prefHeight="80">
+                    <Label text="Teller 3" style="-fx-font-weight: bold; -fx-text-fill: #1e1e2e;"/>
+                    <Label fx:id="tellerStatus2" text="Idle" style="-fx-text-fill: #1e1e2e;"/>
+                    <Label fx:id="tellerCount2" text="0 served" style="-fx-font-size: 11px; -fx-text-fill: #1e1e2e;"/>
+                </VBox>
+                <VBox fx:id="tellerBox3" alignment="CENTER" spacing="4"
+                      style="-fx-background-color: #a6e3a1; -fx-background-radius: 10; -fx-padding: 12;"
+                      prefWidth="100" prefHeight="80">
+                    <Label text="Teller 4" style="-fx-font-weight: bold; -fx-text-fill: #1e1e2e;"/>
+                    <Label fx:id="tellerStatus3" text="Idle" style="-fx-text-fill: #1e1e2e;"/>
+                    <Label fx:id="tellerCount3" text="0 served" style="-fx-font-size: 11px; -fx-text-fill: #1e1e2e;"/>
+                </VBox>
+            </HBox>
+
+            <!-- Live stats during simulation -->
+            <GridPane hgap="12" vgap="6" style="-fx-padding: 10; -fx-background-color: #313244; -fx-background-radius: 8;">
+                <Label text="Simulation time:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <Label fx:id="liveTimeLabel" text="0.0 min" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Label text="Queue length:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <Label fx:id="liveQueueLabel" text="0" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            </GridPane>
+
+            <!-- Results panel (hidden until run completes) -->
+            <TitledPane fx:id="resultsPane" text="Results" expanded="false"
+                        style="-fx-text-fill: #cdd6f4;">
+                <GridPane hgap="15" vgap="6" style="-fx-padding: 10;">
+                    <Label text="Customers served:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label fx:id="resServed" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    <Label text="Avg waiting time:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <Label fx:id="resAvgWait" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    <Label text="Avg queue length:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                    <Label fx:id="resAvgQueue" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                    <Label text="Max queue length:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                    <Label fx:id="resMaxQueue" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                    <Label text="Avg teller utilisation:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                    <Label fx:id="resAvgUtil" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                    <Label text="Teller 1 util:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                    <Label fx:id="resUtil0" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                    <Label text="Teller 2 util:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+                    <Label fx:id="resUtil1" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+                    <Label text="Teller 3 util:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+                    <Label fx:id="resUtil2" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+                    <Label text="Teller 4 util:" style="-fx-text-fill: #cdd6f4;" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+                    <Label fx:id="resUtil3" text="-" style="-fx-text-fill: #89b4fa;" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+                </GridPane>
+            </TitledPane>
+        </VBox>
+    </center>
+
+    <!-- ===== BOTTOM: status bar ===== -->
+    <bottom>
+        <HBox style="-fx-background-color: #313244; -fx-padding: 6 12;">
+            <Label fx:id="statusLabel" text="Ready" style="-fx-text-fill: #a6e3a1;"/>
+        </HBox>
+    </bottom>
+</BorderPane>
